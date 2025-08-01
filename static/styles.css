@@ -1,0 +1,188 @@
+body {
+    background: linear-gradient(135deg, #2ecc71, #008f92);
+    color: white;
+  }
+  
+  .card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.5);
+  }
+  
+  .card-title {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .input-field label {
+    color: #fff !important;
+  }
+  
+  .input-field input, .input-field select {
+    color: #fff;
+    border-bottom: 1px solid #fff !important;
+  }
+  
+  .input-field input:focus, .input-field select:focus {
+    border-bottom: 1px solid #f1c40f !important;
+    box-shadow: 0 1px 0 0 #f1c40f !important;
+  }
+  
+  .btn {
+    background-color: #f1c40f;
+    color: #2c3e50;
+    width: 100%;
+    margin-top: 20px;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 10px;
+    height: 50px;
+    cursor: pointer;
+    font-size: x-large;
+    font-weight: 700;
+    
+  }
+  
+  .btn:hover {
+    background-color: #f39c12;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  
+  .result {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-top: 20px;
+    color: #f1c40f;
+  }
+  
+  .money-icon {
+    font-size: 3rem;
+    text-align: center;
+    margin-bottom: 20px;
+    color: #f1c40f;
+  }
+  
+  @keyframes bounce {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  
+  .title-animation {
+    display: inline-block;
+    transition: letter-spacing 0.5s ease, color 0.5s ease; /* Transición para letter-spacing */
+}
+
+.title-animation:hover {
+    color: #f1c40f;
+    letter-spacing: 4px;
+    animation: bounce 0.5s ease;
+}
+  
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 2.5rem !important;
+    }
+    .card {
+      margin: 0 10px;
+    }
+    .btn {
+      font-size: 1rem;
+    }
+    .result {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* From Uiverse.io by satyamchaudharydev */ 
+.card1 {
+  --primary-clr: #2c3e50;
+  --dot-clr: #BBC0FF;
+  --play: #f1c40f;
+  width: 200px;
+  height: 170px;
+  border-radius: 10px;
+  margin: 15px;
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.5);
+ }
+ 
+ .card1 {
+  font-family: "Arial";
+  color: #fff;
+  display: grid;
+  cursor: pointer;
+  grid-template-rows: 50px 1fr;
+  margin: 15px;
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.5);
+ }
+ 
+ .card1:hover .img-section {
+  transform: translateY(-1em);
+ }
+ 
+ .card1-desc {
+  border-radius: 10px;
+  padding: 15px;
+  position: relative;
+  top: -10px;
+  display: grid;
+  gap: 10px;
+  background: var(--primary-clr);
+ }
+ 
+ .card1-time {
+  font-size: 1.7em;
+  font-weight: 500;
+ }
+ 
+ .img-section {
+  transition: 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  background: #f1c40f;
+  height: 70px;
+ }
+ 
+ .card1-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+ }
+ 
+ .card1-title {
+  flex: 1;
+  font-size: 0.9em;
+  font-weight: 500;
+ }
+ 
+ .card1-menu {
+  display: flex;
+  gap: 4px;
+  margin-inline: auto;
+ }
+ 
+ .card1 svg {
+  float: right;
+  max-width: 100%;
+  max-height: 100%;
+ }
+ 
+ .card1 .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dot-clr);
+ }
+ 
+ .card1 .recent {
+  line-height: 0;
+  font-size: 0.8em;
+ }
+
+ #tarjetas{
+margin: 40px;
+ }

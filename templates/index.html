@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convertidor de Divisas</title>
+  <!-- Materialize CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <!-- Header -->
+  <header style="background: #2c3e50; padding: 60px 0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); padding: 10px;">
+    <div class="container">
+      <div class="row">
+        <div class="col s12">
+          <h1 style="color: white; text-align: center; font-size: 4.7rem; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 25px; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); margin-top: 10px;">
+            <span class="title-animation">Currency</span>
+          </h1>
+          <p style="color: rgba(255, 255, 255, 0.9); text-align: center; font-size: 1.2rem; margin-top: 10px; font-family: 'Arial', sans-serif; letter-spacing: 4px; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">
+            Currency converter
+          </p>
+          <div style="text-align: center; margin-bottom: 0px;">
+            <i class="material-icons" style="font-size: 4rem; color: #f1c40f; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">monetization_on</i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <div class="container" style="margin-top: 50px;">
+    <div class="row">
+      <div class="col s12 m8 offset-m2 l6 offset-l3">
+        <div class="card blue-grey darken-3">
+          <div class="card-content white-text">
+            <form method="POST" action="/">
+              <div class="row">
+                <!-- Campo para la cantidad -->
+                <div class="input-field col s12">
+                  <input id="amount" name="amount" type="number" step="any"  class="validate" required min="0">
+                  <label for="amount">Quantity</label>
+                </div>
+                <!-- Selector de moneda de origen -->
+                <div class="input-field col s12" id="fromcurrency">
+                  <select id="from-currency" name="from-currency" required>
+                    <option value="" disabled selected>Select your currency</option>
+                    <option value="USD" id="Dollar">USD - Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - Libra Esterlina</option>
+                    <option value="JPY">JPY - Yen Japonés</option>
+                    <option value="MXN">MXN - Peso Mexicano</option>
+                    <option value="AUD">AUD - Dólar Australiano</option>
+                    <option value="CAD">CAD - Dólar Canadiense</option>
+                    <option value="CHF">CHF - Franco Suizo</option>
+                    <option value="CNY" id="Yuan">CNY - Yuan Chino</option>
+                    <option value="NZD">NZD - Dólar Neozelandés</option>
+                    <option value="SEK">SEK - Corona Sueca</option>
+                    <option value="NOK">NOK - Corona Noruega</option>
+                    <option value="DKK">DKK - Corona Danesa</option>
+                    <option value="KRW">KRW - Won Surcoreano</option>
+                    <option value="SGD">SGD - Dólar de Singapur</option>
+                    <option value="HKD">HKD - Dólar de Hong Kong</option>
+                    <option value="BRL">BRL - Real Brasileño</option>
+                    <option value="ZAR">ZAR - Rand Sudafricano</option>
+                    <option value="RUB">RUB - Rublo Ruso</option>
+                    <option value="TRY">TRY - Lira Turca</option>
+                    <option value="AED">AED - Dirham de los Emiratos Árabes Unidos</option>
+                    <option value="SAR">SAR - Riyal Saudí</option>
+                    <option value="THB">THB - Baht Tailandés</option>
+                    <option value="MYR">MYR - Ringgit Malayo</option>
+                    <option value="IDR">IDR - Rupia Indonesia</option>
+                    <option value="INR">INR - Rupia India</option>
+                    <option value="PLN">PLN - Złoty Polaco</option>
+                    <option value="CZK">CZK - Corona Checa</option>
+                    <option value="HUF">HUF - Forinto Húngaro</option>
+                    <option value="ILS">ILS - Nuevo Shekel Israelí</option>
+                    <option value="ARS">ARS - Peso Argentino</option>
+                    <option value="CLP">CLP - Peso Chileno</option>
+                    <option value="COP">COP - Peso Colombiano</option>
+                    <option value="PEN">PEN - Sol Peruano</option>
+                    <option value="EGP">EGP - Libra Egipcia</option>
+                    <option value="PKR">PKR - Rupia Pakistaní</option>
+                    <option value="BDT">BDT - Taka Bangladesí</option>
+                    <option value="VND">VND - Dong Vietnamita</option>
+                    <option value="KWD">KWD - Dinar Kuwaití</option>
+                    <option value="PHP">PHP - Peso Filipino</option>
+                  </select>
+                  <label>First currency</label>
+                </div>
+                <!-- Selector de moneda de destino -->
+                <div class="input-field col s12">
+                  <select id="to-currency" name="to-currency" required>
+                    <option value="" disabled selected>Select the second currency</option>
+                    <option value="USD">USD - Dólar Estadounidense</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - Libra Esterlina</option>
+                    <option value="JPY">JPY - Yen Japonés</option>
+                    <option value="MXN">MXN - Peso Mexicano</option>
+                    <option value="AUD">AUD - Dólar Australiano</option>
+                    <option value="CHF">CHF - Franco Suizo</option>
+                    <option value="CNY">CNY - Yuan Chino</option>
+                    <option value="NZD">NZD - Dólar Neozelandés</option>
+                    <option value="SEK">SEK - Corona Sueca</option>
+                    <option value="NOK">NOK - Corona Noruega</option>
+                    <option value="DKK">DKK - Corona Danesa</option>
+                    <option value="KRW">KRW - Won Surcoreano</option>
+                    <option value="SGD">SGD - Dólar de Singapur</option>
+                    <option value="HKD">HKD - Dólar de Hong Kong</option>
+                    <option value="INR">INR - Rupia India</option>
+                    <option value="BRL">BRL - Real Brasileño</option>
+                    <option value="ZAR">ZAR - Rand Sudafricano</option>
+                    <option value="RUB">RUB - Rublo Ruso</option>
+                    <option value="TRY">TRY - Lira Turca</option>
+                    <option value="AED">AED - Dirham de los Emiratos Árabes Unidos</option>
+                    <option value="SAR">SAR - Riyal Saudí</option>
+                    <option value="THB">THB - Baht Tailandés</option>
+                    <option value="MYR">MYR - Ringgit Malayo</option>
+                    <option value="IDR">IDR - Rupia Indonesia</option>
+                    <option value="PHP">PHP - Peso Filipino</option>
+                    <option value="PLN">PLN - Złoty Polaco</option>
+                    <option value="CZK">CZK - Corona Checa</option>
+                    <option value="HUF">HUF - Forinto Húngaro</option>
+                    <option value="ILS">ILS - Nuevo Shekel Israelí</option>
+                    <option value="ARS">ARS - Peso Argentino</option>
+                    <option value="CLP">CLP - Peso Chileno</option>
+                    <option value="COP">COP - Peso Colombiano</option>
+                    <option value="PEN">PEN - Sol Peruano</option>
+                    <option value="EGP">EGP - Libra Egipcia</option>
+                    <option value="PKR">PKR - Rupia Pakistaní</option>
+                    <option value="BDT">BDT - Taka Bangladesí</option>
+                    <option value="VND">VND - Dong Vietnamita</option>
+                    <option value="KWD">KWD - Dinar Kuwaití</option>
+                    <option value="CAD">CAD - Dólar Canadiense</option>
+                  </select>
+                  <label>Second currency</label>
+                </div>
+                <!-- Botón de conversión -->
+                <div class="col s12">
+                  <button id="convertir" type="submit" class="btn waves-effect waves-light">
+                    Convert currency 
+                    <i class="material-icons right" style="font-size: 35px;">attach_money</i>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <!-- Resultado de la conversión -->
+          <div class="card-action">
+            <h2 id="result" class="result" style="letter-spacing: 4px; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); font-size: 3.5rem; font-weight: 700;">{{ result if result else "Result: " }}</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráfico de Conversión -->
+  <div class="container" style="margin-top: 20px; width: 100%;">
+    <div class="row">
+        <div class="col s12 m8 offset-m2 l6 offset-l3">
+            <div style="position: relative; width: 100%; padding-top: 50%;"> 
+                <canvas id="conversionChart" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--titulo top 10-->
+  <h1 style="color: #2c3e50; text-align: center; font-size: 4.7rem; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 15px; font-family: 'Arial', sans-serif; text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2); margin-top: 20px; background: linear-gradient(90deg, #2c3e50, #2978ac); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+    <span style="display: block; font-size: 1.5rem; font-weight: 400; letter-spacing: 5px; color: #3498db; margin-bottom: 10px;"></span>
+    Top 10 Most Used Currencies
+</h1>
+
+  <!-- Targeta de divisa --> 
+<div id="tarjetas">
+
+  <div class="row" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;"> <!-- Contenedor principal con clase "row" -->
+    <!-- Tarjeta 1 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">paid</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">USD</div>
+                <p class="recent">USD DOLLARS</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 2 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">attach_money</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">MXN</div>
+                <p class="recent">MEXICAN PESOS</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 3 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">euro_symbol</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">EUR</div>
+                <p class="recent">EURO </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 4 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">currency_yen</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">JPY</div>
+                <p class="recent">JAPANESE YEN</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 5 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">currency_pound</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">GBP</div>
+                <p class="recent">STERLING POUND</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 6 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">currency_yuan</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">CNY</div>
+                <p class="recent">CHINESE YUAN</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 7 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">currency_exchange</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">AUD</div>
+                <p class="recent">AUSTRALIAN DOLLAR</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 8 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">currency_rupee</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">INR</div>
+                <p class="recent">INDIAN RUPEE</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 9 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">currency_exchange</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">HKD</div>
+                <p class="recent">HONG KONG DOLLAR</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta 10 -->
+    <div class="col" style="flex: 0 0 calc(20% - 10px);">
+        <div class="card1 row work">
+            <div class="img-section">
+                <i class="material-icons" style="font-size: 4rem; color: #2c3e50; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">currency_exchange</i>
+            </div>
+            <div class="card1-desc">
+                <div class="card1-header">
+                    <div class="card1-title">Currency</div>
+                    <div class="card1-menu"></div>
+                </div>
+                <div class="card1-time">CAD</div>
+                <p class="recent">CANADIAN DOLLAR</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+ 
+
+
+
+
+
+  <!-- Footer -->
+  <footer style="background: #2c3e50; color: white; padding: 40px 0; margin-top: 40px; box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);">
+    <div class="container">
+      <div class="row">
+        <!--Información general -->
+        <div class="col s12 m4">
+          <h5 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 20px;">MoneyCur</h5>
+          <p style="color: rgba(255, 255, 255, 0.8); font-size: 1rem;">
+            MoneyCurrency is your reliable tool for fast and accurate currency conversions.
+          </p>
+        </div>
+        <!--Enlaces útiles -->
+        <div class="col s12 m4">
+          <h5 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 20px;">Links</h5>
+          <ul style="list-style: none; padding: 0;">
+            <li><a href="#" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 1rem;">Main page</a></li>
+            <li><a href="#" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 1rem;">About</a></li>
+            <li><a href="#" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 1rem;">Contact</a></li>
+          </ul>
+        </div>
+        <!--Contacto -->
+        <div class="col s12 m4">
+          <h5 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 20px;">Contact</h5>
+          <p style="color: rgba(255, 255, 255, 0.8); font-size: 1rem;">
+            <i class="material-icons tiny">email</i> info@moneycurrency.com
+          </p>
+          <p style="color: rgba(255, 255, 255, 0.8); font-size: 1rem;">
+            <i class="material-icons tiny">phone</i> +123 456 789
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- Derechos de autor -->
+    <div style="background: #1a252f; padding: 20px 0; margin-top: 40px;">
+      <div class="container">
+        <div class="row">
+          <div class="col s12">
+            <p style="text-align: center; color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin: 0;">
+              &copy; 2025 MoneyCurrency. 
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Aviso de selección de opción -->
+  <p id="aviso" style="color: red; display: none;">Por favor, selecciona una opción.</p>
+
+  <!-- jQuery (necesario para Materialize) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <!-- Materialize JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  
+  <script>
+    // Inicializar selectores
+    document.addEventListener('DOMContentLoaded', function() { //Este código asegura que el script se ejecute solo después de que el DOM (Document Object Model) esté completamente cargado. 
+
+      var elems = document.querySelectorAll('select'); // selecciona todos los elementos <select> presentes en el documento HTML y los almacena en la variable elems
+
+      var instances = M.FormSelect.init(elems); //llama a la función init del módulo FormSelect de Materialize, pasando la colección de elementos <select> (elems) m es el elemento global de materialize
+    });
+
+    // Configurar el gráfico
+    const ctx = document.getElementById('conversionChart').getContext('2d'); //obtiene el elemento <canvas> con el ID "conversionChart" y obtiene el contexto de dibujo 2D del canvas, que es necesario para Chart.js
+
+    const chartLabels = JSON.parse('{{ chart_labels | tojson | safe }}');
+    const chartData = JSON.parse('{{ chart_data | tojson | safe }}'); //convierte la cadena JSON en un array JavaScript, que se almacena en chartLabels. Este array contiene las etiquetas para el eje X del gráfico e inserta los datos del servidor en la pagina web / tojson | safe son filtros que hacen que la información del backend se transforme a una cadena de texto JSON válida y segura para ser usada en el javascript.
+
+    const conversionChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: chartLabels,
+      datasets: [{
+        label: 'Conversion Rate (USD a MXN)',
+        backgroundColor: 'rgba(241, 196, 15, 0.2)',
+        borderColor: '#f1c40f',
+        borderWidth: 2,
+        data: chartData,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Conversion Trend USD to MXN',
+          font: {
+            size: 18,
+          },
+        },
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: 'Months',
+          },
+        },
+        y: {
+          title: {
+            display: true,
+            text: 'Conversion Rate',
+          },
+        },
+      },
+    },
+  });
+  document.getElementById('amount').addEventListener('input', function (e) {
+    // Expresión regular para permitir solo números, comas y puntos
+    const regex = /^[0-9,.]*$/;
+    const inputValue = e.target.value;
+
+    // Si el valor no coincide con la expresión regular, lo corrige
+    if (!regex.test(inputValue)) {
+      e.target.value = inputValue.replace(/[^0-9,.]/g, '');
+    }
+  });
+
+  // Bloquear caracteres no permitidos al pegar (Ctrl + V)
+  document.getElementById('amount').addEventListener('paste', function (e) {
+    e.preventDefault(); // Evita pegar texto no deseado
+    const pasteText = (e.clipboardData || window.clipboardData).getData('text');
+    const cleanedText = pasteText.replace(/[^0-9,.]/g, ''); // Limpia el texto pegado
+    document.getElementById('amount').value = cleanedText;
+  });
+
+  // Bloquear caracteres no permitidos al escribir
+  document.getElementById('amount').addEventListener('keypress', function (e) {
+    const key = e.key;
+    const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '.']; // Teclas permitidas
+
+    // Si la tecla presionada no está permitida, se bloquea
+    if (!allowedKeys.includes(key)) {
+      e.preventDefault();
+    }
+  });
+
+  document.getElementById('convertir').addEventListener('click', function() {
+    var select = document.getElementById('from-currency');
+    var aviso = document.getElementById('aviso');
+
+    if (select.value === "") {
+        aviso.style.display = 'block'; // Muestra el mensaje de aviso
+        alert('Opción seleccionada: Porfavor selecciona una divisa de origen');
+    } else {
+        aviso.style.display = 'none'; // Oculta el mensaje de aviso si ya se seleccionó una opción
+        // Aquí puedes agregar la lógica que deseas ejecutar cuando se selecciona una opción
+    }
+});
+
+document.getElementById('convertir').addEventListener('click', function() {
+    var select = document.getElementById('to-currency');
+    var aviso = document.getElementById('aviso');
+
+    if (select.value === "") {
+        aviso.style.display = 'block'; // Muestra el mensaje de aviso
+        alert('Opción seleccionada: Porfavor selecciona una divisa de destino');
+    } else {
+        aviso.style.display = 'none'; // Oculta el mensaje de aviso si ya se seleccionó una opción
+        // Aquí puedes agregar la lógica que deseas ejecutar cuando se selecciona una opción
+       
+    }
+});
+
+  // si el
+</script>
+  </script>
+ 
+</body>
+</html>

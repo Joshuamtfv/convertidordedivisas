@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Colas</title>
+    <!-- Materialize CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Estilos Personalizados -->
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Roboto', sans-serif;
+        }
+        .container {
+            margin-top: 40px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #26a69a;
+
+
+            text-shadow: 2px 2px 2px rgba(0, 0, 0, 0.2);
+            transition: text-shadow 0.3s ease;
+        }
+        .card-title:hover {
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        .collection {
+            border: none;
+        }
+        .collection-item {
+            background-color: #fff;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            transition: transform 0.3s ease;
+        }
+        .collection-item:hover {
+            transform: translateX(5px);
+        }
+        .btn {
+            margin: 5px;
+            border-radius: 5px;
+        }
+        .input-field label {
+            color: #26a69a;
+        }
+        .input-field input:focus + label {
+            color: #26a69a !important;
+        }
+        .input-field input:focus {
+            border-bottom: 1px solid #26a69a !important;
+            box-shadow: 0 1px 0 0 #26a69a !important;
+        }
+        .spinner {
+            display: none;
+            margin: 20px auto;
+        }
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        .title-animation {
+            display: inline-block;
+            transition: letter-spacing 0.5s ease, color 0.5s ease;
+        }
+        .title-animation:hover {
+            color: #00000000;
+            letter-spacing: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="titulo" class="center-align title" style="color: #26a699; text-align: center; font-size: 4rem; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 5px; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 3px rgba(0, 0, 5, 0.5); margin: 20px; border: #000 solid px; background-color: rgb(255, 255, 255); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.304);">
+            <span class="title-animation">Gestion de colas</span>
+        </h1>
+
+        <div class="row">
+            <!-- Cola de Usuarios -->
+            <div class="col s12 m6">
+                <div class="card white">
+                    <div class="card-content">
+                        <span class="card-title center-align" style="font-size: 1.8rem; font-weight: 600;" >Cola Actual</span>
+                        <div class="progress">
+                            <div class="determinate teal" style="width: 0%"></div>
+                        </div>
+                        <ul id="queue-list" class="collection"></ul>
+                    </div>
+                    <div class="card-action">
+                        <a href="#" class="waves-effect waves-light btn teal" onclick="refreshStatus()">
+                            <i class="material-icons left">refresh</i>Actualizar
+                        </a>
+                        <a href="#" class="waves-effect waves-light btn red" onclick="clearQueue()">
+                            <i class="material-icons left">delete</i>Eliminar Cola
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Espera -->
+            <div class="col s12 m6">
+                <div class="card white">
+                    <div class="card-content">
+                        <span class="card-title center-align" style="font-size: 1.8rem; font-weight: 600;" >Lista de Espera</span>
+                        <div class="progress">
+                            <div class="determinate teal" style="width: 0%"></div>
+                        </div>
+                        <ul id="waitlist-list" class="collection"></ul>
+                    </div>
+                    <div class="card-action">
+                        <a href="#" class="waves-effect waves-light btn red" onclick="clearWaitlist()">
+                            <i class="material-icons left">delete</i>Eliminar Lista de Espera
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agregar Usuario -->
+        <div class="row">
+            <div class="col s12">
+                <div class="card white">
+                    <div class="card-content">
+                        <span class="card-title center-align" style="font-size: 1.8rem; font-weight: 600;" >Agregar Usuario</span>
+                        <div class="input-field">
+                            <input id="user-name" type="text" class="validate">
+                            <label for="user-name">Nombre del Usuario</label>
+                        </div>
+                    </div>
+                    <div class="card-action">
+                        <a href="#" class="waves-effect waves-light btn teal" onclick="addUser()">
+                            <i class="material-icons left">add</i>Agregar a la Cola
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eliminar Usuario -->
+        <div class="row">
+            <div class="col s12">
+                <div class="card white">
+                    <div class="card-content">
+                        <span class="card-title center-align" style="font-size: 1.8rem; font-weight: 600;" >Eliminar Usuario</span>
+                        <div class="input-field">
+                            <input id="remove-name" type="text" class="validate">
+                            <label for="remove-name">Nombre del Usuario</label>
+                        </div>
+                    </div>
+                    <div class="card-action">
+                        <a href="#" class="waves-effect waves-light btn teal" onclick="removeUser()">
+                            <i class="material-icons left">remove</i>Eliminar de la Cola
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spinner de Carga -->
+    <div id="loading-spinner" class="spinner">
+        <div class="preloader-wrapper big active">
+            <div class="spinner-layer spinner-teal-only">
+                <div class="circle-clipper left">
+                    <div class="circle"></div>
+                </div>
+                <div class="gap-patch">
+                    <div class="circle"></div>
+                </div>
+                <div class="circle-clipper right">
+                    <div class="circle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Materialize JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <script>
+        async function addUser() {
+            const name = document.getElementById('user-name').value;
+            if (!name) {
+                alert('Por favor, ingresa un nombre');
+                return;
+            }
+
+            showSpinner();
+            const response = await fetch('/add-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+
+            const data = await response.json();
+            alert(data.message);
+            refreshStatus();
+            hideSpinner();
+        }
+
+        async function removeUser() {
+            const name = document.getElementById('remove-name').value;
+            if (!name) {
+                alert('Por favor, ingresa un nombre');
+                return;
+            }
+
+            showSpinner();
+            const response = await fetch('/remove-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+
+            const data = await response.json();
+            alert(data.message);
+            refreshStatus();
+            hideSpinner();
+        }
+
+        async function clearQueue() {
+            if (confirm('¿Estás seguro de que deseas eliminar toda la cola?')) {
+                showSpinner();
+                const response = await fetch('/clear-queue', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+                alert(data.message);
+                refreshStatus();
+                hideSpinner();
+            }
+        }
+
+        async function clearWaitlist() {
+            if (confirm('¿Estás seguro de que deseas eliminar toda la lista de espera?')) {
+                showSpinner();
+                const response = await fetch('/clear-waitlist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+                alert(data.message);
+                refreshStatus();
+                hideSpinner();
+            }
+        }
+
+        async function refreshStatus() {
+            showSpinner();
+            const response = await fetch('/status');
+            const { queue, waitlist } = await response.json();
+
+            const queueList = document.getElementById('queue-list');
+            queueList.innerHTML = queue.map(user => `
+                <li class="collection-item">${user.name} (Posición: ${user.position})</li>
+            `).join('');
+
+            const waitlistList = document.getElementById('waitlist-list');
+            waitlistList.innerHTML = waitlist.map(user => `
+                <li class="collection-item">${user.name} (Posición: ${user.position})</li>
+            `).join('');
+
+            updateProgress(queue.length, 'queue');
+            updateProgress(waitlist.length, 'waitlist');
+            hideSpinner();
+        }
+
+        function updateProgress(count, type) {
+            const progress = document.querySelector(`#${type}-list`).previousElementSibling.querySelector('.determinate');
+            progress.style.width = `${(count / 10) * 100}%`;
+        }
+
+        function showSpinner() {
+            document.getElementById('loading-spinner').style.display = 'block';
+        }
+
+        function hideSpinner() {
+            document.getElementById('loading-spinner').style.display = 'none';
+        }
+
+        // Actualizar el estado al cargar la página
+        document.addEventListener('DOMContentLoaded', refreshStatus);
+    </script>
+</body>
+</html>
